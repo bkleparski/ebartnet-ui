@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pl" data-theme-style="signal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'">
+  <title>Terminy końca wsparcia · Signal</title>
+  <link rel="stylesheet" href="../../src/renderer/signal-tokens.v1.css">
+  <link rel="stylesheet" href="example.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1 aria-label="Terminy końca wsparcia"><strong>demo@lab</strong> <span class="path">~/demo</span> <span class="accent">❯</span> wsparcie --lista</h1>
+      <span>Dane przykładowe · <time datetime="2030-03-01">01.03.2030</time></span>
+    </header>
+    <section aria-label="Terminy i zalecane działania">
+      <div class="columns" aria-hidden="true">
+        <span>Komponent</span><span>Koniec wsparcia</span><span>Pilność</span><span>Działanie</span>
+      </div>
+      <article class="urgent">
+        <h2>Moduł Alfa</h2>
+        <time datetime="2030-03-04">04.03.2030</time>
+        <b>Pilne · 3 dni</b>
+        <details><summary>Zaplanuj aktualizację</summary>Ustal okno serwisowe przed 4 marca i potwierdź dostępność kopii zapasowej.</details>
+      </article>
+      <article class="soon">
+        <h2>Moduł Beta</h2>
+        <time datetime="2030-03-22">22.03.2030</time>
+        <b>Wkrótce · 21 dni</b>
+        <details><summary>Przygotuj testy</summary>Sprawdź zgodność nowej wersji w środowisku testowym.</details>
+      </article>
+      <article>
+        <h2>Moduł Gamma</h2>
+        <span>Brak danych</span>
+        <b>Nieustalona</b>
+        <details><summary>Sprawdź termin</summary>Odczytaj wersję modułu i znajdź datę w harmonogramie producenta.</details>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,211 @@
+{
+  "name": "ebartnet-ui",
+  "version": "0.5.1",
+  "private": true,
+  "author": "Bartłomiej Kleparski",
+  "description": "A macOS terminal with split panes, workspace tools, a browser and live system telemetry.",
+  "keywords": [
+    "terminal",
+    "electron",
+    "macos",
+    "apple-silicon",
+    "xterm",
+    "node-pty",
+    "tron",
+    "edex-ui",
+    "hud",
+    "local-ai",
+    "ollama",
+    "lm-studio",
+    "openrouter"
+  ],
+  "homepage": "https://github.com/bkleparski/ebartnet-ui#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bkleparski/ebartnet-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bkleparski/ebartnet-ui/issues"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "web": "node src/server/index.js",
+    "dist": "electron-builder --mac --arm64",
+    "postinstall": "node node_modules/electron/install.js && npm run rebuild:native",
+    "rebuild:native": "electron-builder install-app-deps",
+    "lint": "eslint .",
+    "test": "npm run lint && npm run test:unit",
+    "test:unit": "node --test test/*.test.js test/*.test.cjs test/renderer/*.test.js test/assistant/*.test.js",
+    "test:providers:local": "node scripts/local-provider-check.js",
+    "test:cli:local": "node scripts/local-cli-check.js",
+    "test:providers:cloud": "node scripts/cloud-provider-check.js",
+    "test:smoke": "EDEX_SMOKE_TEST=1 node scripts/test-build.js",
+    "test:visual": "EDEX_VISUAL_TEST=1 node scripts/test-build.js",
+    "test:tron-golden": "EDEX_VISUAL_TEST=compare node scripts/test-build.js",
+    "test:tron-golden:update": "EDEX_VISUAL_TEST=update-golden node scripts/test-build.js",
+    "test:files": "EDEX_FILES_TEST=1 node scripts/test-build.js",
+    "test:panes": "EDEX_PANES_TEST=1 node scripts/test-build.js",
+    "test:t3-panel": "EDEX_T3_ONLY=1 EDEX_WORKSPACE_TOOLS_TEST=1 node scripts/test-build.js",
+    "test:workspace-tools": "EDEX_WORKSPACE_TOOLS_TEST=1 node scripts/test-build.js",
+    "test:workspaces": "node scripts/test-workspaces.js",
+    "test:browser-session": "node test/e2e/browser-session.js",
+    "test:update-startup": "electron test/e2e/update-startup.js",
+    "test:shortcuts": "EDEX_SHORTCUTS_TEST=1 node scripts/test-build.js",
+    "test:storage": "EDEX_STORAGE_TEST=1 node scripts/test-build.js",
+    "build:editor": "esbuild src/renderer/editor/preview.mjs --bundle --format=iife --global-name=filePreviewEditor --minify --legal-comments=inline --outfile=src/renderer/editor.bundle.js",
+    "test:project-preview": "node test/e2e/project-preview.js electron && node test/e2e/project-preview.js web"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-search": "^0.16.0",
+    "@xterm/addon-web-links": "^0.12.0",
+    "@xterm/addon-webgl": "^0.19.0",
+    "@xterm/xterm": "^6.0.0",
+    "node-pty": "^1.1.0",
+    "systeminformation": "^5.33.19",
+    "ws": "^8.23.0"
+  },
+  "optionalDependencies": {
+    "eb-macos-quit-hold": "file:native/quit-hold"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@eslint/js": "^10.0.1",
+    "electron": "^43.8.6",
+    "electron-builder": "27.0.0-alpha.17",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.11.0"
+  },
+  "build": {
+    "appId": "pl.ebartnet.ebartnet-ui",
+    "productName": "EBARTNET-UI",
+    "extraMetadata": {
+      "bundleVersion": "0.5.1.13"
+    },
+    "asar": {
+      "unpack": [
+        "node_modules/node-pty/**/*"
+      ]
+    },
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "mac": {
+      "bundleVersion": "0.5.1.13",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "EBARTNET-UI potrzebuje mikrofonu do funkcji głosowych programów uruchamianych w terminalu."
+      },
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "sign": {
+        "identity": "-",
+        "entitlements": "build/entitlements.mac.plist"
+      }
+    },
+    "linux": {
+      "category": "TerminalEmulator",
+      "icon": "build/icon-512.png",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "win": {
+      "icon": "build/icon-512.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "nativeModules": {
+      "npmRebuild": false
+    },
+    "fileOptions": {
+      "files": [
+        "src/**/*",
+        "!src/main/e2e/**",
+        "!src/main/stage2/offline.cjs",
+        "package.json"
+      ],
+      "extraResources": [
+        {
+          "from": "resources/bin",
+          "to": "bin",
+          "filter": [
+            "ai",
+            "search",
+            "eb-herdr*",
+            "eb-team",
+            "eb-team*.cjs",
+            "eb-delegate",
+            "eb-browser",
+            "eb-open",
+            "open",
+            "eb-browser-mcp",
+            "ai.cmd",
+            "search.cmd"
+          ]
+        },
+        {
+          "from": "src/main/windows-tasks/eb-task",
+          "to": "bin/eb-task"
+        },
+        {
+          "from": "resources/shell-integration",
+          "to": "shell-integration",
+          "filter": [
+            "osc7-prompt.ps1",
+            "zsh/.zshenv"
+          ]
+        }
+      ]
+    }
+  },
+  "overrides": {
+    "app-builder-lib": {
+      "semver": "^7.8.6"
+    },
+    "@electron/rebuild": {
+      "node-gyp": "13.2.0"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Start a visible Codex coordinator with its own tmux server."""
+import json
+import os
+import pathlib
+import sys
+import shutil
+
+bin_dir = pathlib.Path(__file__).resolve().parent
+team = str(bin_dir / "eb-team.cjs")
+node = shutil.which("node")
+if not node:
+    sys.exit("Brak Node.js w PATH dla eb-team.")
+if sys.argv[1:2] and sys.argv[1] in ("run", "build", "diff", "apply", "status", "--help", "-h"):
+    os.execv(node, [node, team, *sys.argv[1:]])
+
+try:
+    import tomllib
+except ImportError:
+    for interpreter in ("/opt/homebrew/bin/python3", "/usr/local/bin/python3"):
+        if os.access(interpreter, os.X_OK):
+            if os.path.samefile(interpreter, sys.executable):
+                break
+            os.execv(interpreter, [interpreter, os.path.realpath(__file__), *sys.argv[1:]])
+    tomllib = None
+
+if not os.environ.get("TMUX_PANE") and shutil.which("tmux"):
+    os.execvp("tmux", ["tmux", "-L", f"ebartnet-{os.getpid()}", "-f", "/dev/null",
+                       "new-session", "-c", os.getcwd(), "--", os.path.realpath(__file__), *sys.argv[1:]])
+
+extra = sys.argv[1:]
+checks = []
+if extra[:1] == ["code"]:
+    if extra[1:2] != ["--"] or not extra[2:] or not all(a.strip() for a in extra[2:]):
+        sys.exit("Użycie: eb-team code -- npm test")
+    checks = extra[2:]
+    extra = []
+
+config = pathlib.Path(os.environ.get("CODEX_HOME", pathlib.Path.home() / ".codex")) / "config.toml"
+allowlist = []
+if tomllib and config.exists():
+    try:
+        with config.open("rb") as stream:
+            allowlist = tomllib.load(stream).get("shell_environment_policy", {}).get("include_only", [])
+    except (OSError, tomllib.TOMLDecodeError):
+        sys.exit("eb-team: nie można odczytać konfiguracji Codex. Sprawdź config.toml.")
+elif not tomllib and config.exists():
+    print("eb-team: brak Pythona 3.11+. Używam domyślnych ustawień środowiska Codex.", file=sys.stderr)
+# Session-scoped MCP only. Leave the user's global Codex configuration alone.
+args = ["codex", "--no-daemon",
+        "-c", "mcp_servers.eb_team.command=" + json.dumps(node, ensure_ascii=False),
+        "-c", "mcp_servers.eb_team.args=" + json.dumps([team, "--mcp", *checks], ensure_ascii=False),
+        "-c", "mcp_servers.eb_team.tool_timeout_sec=" + ("960" if checks else "420")]
+if checks:
+    args.extend(["--sandbox", "read-only", "-c", 'approval_policy="never"'])
+    os.environ["EB_TEAM_SESSION"] = "1"
+if allowlist:
+    keys = list(dict.fromkeys([*allowlist, "EB_TEAM_SESSION", "TMUX", "TMUX_PANE", "EDEX_BROWSER_SESSION", "EDEX_AI_SOCKET"]))
+    args.extend(["-c", "shell_environment_policy.include_only=" + json.dumps(keys)])
+os.execvp("codex", [*args, *extra])

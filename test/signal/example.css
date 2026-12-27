@@ -1,0 +1,72 @@
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../../src/renderer/assets/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+}
+
+/* Mac repo, src/renderer: signalAnsi (renderer.js:103-116) supplies brightWhite text,
+   brightYellow components, green user, blue paths/actions and red/yellow urgency.
+   Backgrounds: signalSurfaces (theme.js:183-185). Focus: theme-signal.css:5,23. */
+body {
+  --paper: #111114;
+  --ink: #f7f7f9;
+  --user: #92c68a;
+  --action: #9db6ff;
+  --component: #f3d598;
+  --urgent: #ff8585;
+  --soon: #e1bc76;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  /* xterm scales a measured cell, not the CSS font size. */
+  font: 400 12px/18.5px var(--s-font-mono);
+  letter-spacing: .2px;
+  font-variant-ligatures: none;
+}
+[data-theme-mode="light"] body {
+  --paper: #fff;
+  --ink: #4b4b55;
+  --user: #236337;
+  --action: #344e99;
+  --component: #835b0f;
+  --urgent: #a92b36;
+  --soon: #81570b;
+}
+main { padding: 12px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 2ch; }
+h1, h2, b { margin: 0; font: inherit; }
+h1 { white-space: pre-wrap; }
+strong { color: var(--user); font-weight: 700; }
+.path, summary { color: var(--action); }
+.accent { color: var(--ink); }
+h2 { color: var(--component); }
+section { margin: 1lh 2ch 0; max-width: 82ch; }
+.columns, article {
+  display: grid;
+  grid-template-columns: 18ch 18ch 19ch minmax(0, 1fr);
+  align-items: baseline;
+}
+.columns { text-transform: uppercase; }
+.columns::after {
+  content: "";
+  grid-column: 1 / -1;
+  height: 1lh;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+.urgent b { color: var(--urgent); }
+.soon b { color: var(--soon); }
+summary { cursor: pointer; }
+summary:hover, details[open] summary { text-decoration: underline; text-underline-offset: 2px; }
+summary:focus { outline: 1px solid var(--s-focus); }
+@media (max-width: 639px) {
+  section { margin-inline: 0; }
+  .columns { display: none; }
+  article {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: .5lh;
+    border-top: 1px solid currentColor;
+  }
+  h2 { font-weight: 700; }
+  article > :nth-child(2)::before { content: "Koniec wsparcia · "; }
+  b::before { content: "Pilność · "; color: var(--ink); }
+}
